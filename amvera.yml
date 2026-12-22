@@ -3,15 +3,13 @@ meta:
   toolchain:
     name: dotnet
     version: "11.0"
-
 build:
   image: mcr.microsoft.com/dotnet/sdk:11.0
   buildCommand: dotnet publish -c Release -o ./publish
-
 run:
+  persistenceMount: /data
   image: mcr.microsoft.com/dotnet/aspnet:11.0
   buildFileName: publish/EstimateCalculator.Api.dll
-  persistenceMount: /data
-  containerPort: "80"
+  containerPort: 80
   singleton: true
   zeroDowntime: false
