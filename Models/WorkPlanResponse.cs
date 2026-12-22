@@ -1,13 +1,9 @@
+using System.Text.Json.Serialization;
+
 namespace EstimateCalculator.Api.Models;
 
-public class WorkPlanRequest
+public class WorkPlanResponse
 {
-    public WorkPlanSurface Floor { get; set; } = new();
-}
-
-public class WorkPlanSurface
-{
-    public double Area { get; set; }
-    public string WorkType { get; set; } = string.Empty;
-    public string Material { get; set; } = string.Empty;
+    [JsonPropertyName("totalMinutes")]
+    public int TotalMinutes { get; set; }
 }
