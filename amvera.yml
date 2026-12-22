@@ -1,6 +1,8 @@
 meta:
   environment: csharp
-  version: 11.0
+  toolchain:
+    name: dotnet
+    version: 11.0
 
 build:
   image: mcr.microsoft.com/dotnet/sdk:11.0
