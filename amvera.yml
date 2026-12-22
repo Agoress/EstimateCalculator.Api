@@ -1,0 +1,12 @@
+meta:
+  environment: csharp
+  version: 11.0
+
+build:
+  image: mcr.microsoft.com/dotnet/sdk:11.0
+  buildCommand: dotnet publish -c Release -o /app/publish
+
+run:
+  image: mcr.microsoft.com/dotnet/aspnet:11.0
+  buildFileName: /app/publish/EstimateCalculator.Api.dll
+  persistenceMount: /data
