@@ -1,0 +1,17 @@
+$kind: http-request
+name: Get materials by category
+url: '{{base_url}}/api/v1/Materials?category=tiling'
+method: GET
+headers:
+  Accept: application/json
+queryParams:
+  - key: category
+    value: tiling
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+order: 2000

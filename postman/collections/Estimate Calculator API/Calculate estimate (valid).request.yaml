@@ -1,0 +1,32 @@
+$kind: http-request
+name: Calculate estimate (valid)
+url: '{{base_url}}/api/v1/Estimate/calculate'
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "roomArea": 45.5,
+      "workType": "tiling",
+      "materialId": 1,
+      "quantity": 120,
+      "urgency": "high",
+      "includeDelivery": true,
+      "deliveryAddress": "г. Москва, ул. Ленина, д. 10",
+      "targetCurrency": "RUB"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 200", function () {
+        pm.response.to.have.status(200);
+      });
+
+      pm.test("Total equals 164250", function () {
+        const json = pm.response.json();
+        pm.expect(json.total).to.eql(164250);
+      });
+order: 6000

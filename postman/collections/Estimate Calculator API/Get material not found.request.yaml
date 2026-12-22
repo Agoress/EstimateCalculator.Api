@@ -1,0 +1,14 @@
+$kind: http-request
+name: Get material not found
+url: '{{base_url}}/api/v1/Materials/999'
+method: GET
+headers:
+  Accept: application/json
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 404", function () {
+        pm.response.to.have.status(404);
+      });
+order: 4000

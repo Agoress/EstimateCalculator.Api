@@ -1,0 +1,5 @@
+$kind: collection
+name: Estimate Calculator API
+variables:
+  - key: base_url
+    value: 'https://estimate-calculator-agores.msk1.amvera.tech'

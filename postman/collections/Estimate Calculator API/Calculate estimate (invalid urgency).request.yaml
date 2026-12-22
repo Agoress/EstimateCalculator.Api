@@ -1,0 +1,26 @@
+$kind: http-request
+name: Calculate estimate (invalid urgency)
+url: '{{base_url}}/api/v1/Estimate/calculate'
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "roomArea": 10,
+      "workType": "tiling",
+      "materialId": 1,
+      "quantity": 5,
+      "urgency": "invalid",
+      "includeDelivery": false,
+      "targetCurrency": "RUB"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 400", function () {
+        pm.response.to.have.status(400);
+      });
+order: 10000

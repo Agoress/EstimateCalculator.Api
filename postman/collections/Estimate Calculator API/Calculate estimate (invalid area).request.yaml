@@ -1,0 +1,26 @@
+$kind: http-request
+name: Calculate estimate (invalid area)
+url: '{{base_url}}/api/v1/Estimate/calculate'
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "roomArea": -5,
+      "workType": "tiling",
+      "materialId": 1,
+      "quantity": 120,
+      "urgency": "high",
+      "includeDelivery": false,
+      "targetCurrency": "RUB"
+    }
+scripts:
+  - type: afterResponse
+    language: text/javascript
+    code: |-
+      pm.test("Status code is 400", function () {
+        pm.response.to.have.status(400);
+      });
+order: 7000
