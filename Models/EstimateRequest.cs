@@ -18,9 +18,9 @@ public class EstimateRequest
 
     public string Urgency { get; set; } = "normal";
 
-    public bool IncludeDelivery { get; set; }
+    /// <summary>Запросить план работ у Work Planner Room (W).</summary>
+    public bool IncludePlan { get; set; }
 
-    public string? DeliveryAddress { get; set; }
-
-    public string TargetCurrency { get; set; } = "RUB";
+    /// <summary>Ставка за час работ для расчёта LaborCost (опционально).</summary>
+    public decimal? HourlyRate { get; set; }
 }

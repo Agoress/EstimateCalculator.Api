@@ -19,14 +19,14 @@ public class EstimateController : ControllerBase
     [HttpPost("calculate")]
     [ProducesResponseType(typeof(EstimateResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public IActionResult Calculate([FromBody] EstimateRequest request)
+    public async Task<IActionResult> Calculate([FromBody] EstimateRequest request, CancellationToken ct)
     {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
 
         try
         {
-            var result = _estimateService.Calculate(request);
+            var result = await _estimateService.CalculateAsync(request);
             return Ok(result);
         }
         catch (ArgumentException ex)

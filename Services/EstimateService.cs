@@ -6,11 +6,16 @@ public class EstimateService : IEstimateService
 {
     private readonly IMaterialService _materialService;
     private readonly IWorkTypeService _workTypeService;
+    private readonly IWorkPlannerClient _workPlanner;
 
-    public EstimateService(IMaterialService materialService, IWorkTypeService workTypeService)
+    public EstimateService(
+        IMaterialService materialService,
+        IWorkTypeService workTypeService,
+        IWorkPlannerClient workPlanner)
     {
         _materialService = materialService;
         _workTypeService = workTypeService;
+        _workPlanner = workPlanner;
     }
 
     private static readonly Dictionary<string, decimal> UrgencyCoefficients = new()
@@ -20,7 +25,7 @@ public class EstimateService : IEstimateService
         { "high", 1.25m }
     };
 
-    public EstimateResponse Calculate(EstimateRequest request)
+    public async Task<EstimateResponse> CalculateAsync(EstimateRequest request)
     {
         var workType = _workTypeService.GetByName(request.WorkType)
             ?? throw new ArgumentException($"Неизвестный тип работ: {request.WorkType}");
@@ -34,28 +39,47 @@ public class EstimateService : IEstimateService
         var materialsCost = (decimal)request.Quantity * material.BasePrice;
         var workCost = (decimal)request.RoomArea * workType.PricePerUnit;
 
-        // Заглушка внешнего API доставки (в Практике 6 заменим на HTTP-вызов)
-        var deliveryCost = 0m;
-        var deliveryAvailable = true;
-        if (request.IncludeDelivery)
+        int? estimatedMinutes = null;
+        decimal? laborCost = null;
+        var planSource = "not_requested";
+
+        if (request.IncludePlan)
         {
-            deliveryCost = 1500m + (decimal)Math.Ceiling(request.Quantity / 100) * 300m;
+            var plan = await _workPlanner.GetWorkPlanAsync(new WorkPlanRequest
+            {
+                Floor = new WorkPlanSurface
+                {
+                    Area = request.RoomArea,
+                    WorkType = request.WorkType,
+                    Material = material.Category
+                }
+            });
+
+            if (plan is not null)
+            {
+                estimatedMinutes = plan.TotalMinutes;
+                planSource = "W";
+                if (request.HourlyRate.HasValue)
+                    laborCost = Math.Round(plan.TotalMinutes / 60m * request.HourlyRate.Value, 2);
+            }
+            else
+            {
+                planSource = "fallback";
+            }
         }
 
-        // Заглушка внешнего API курса валют
-        var currency = request.TargetCurrency;
-        var rate = currency == "USD" ? 0.011m : currency == "EUR" ? 0.010m : 1m;
-
-        var total = (materialsCost + workCost + deliveryCost) * urgencyCoefficient * rate;
+        var total = (materialsCost + workCost) * urgencyCoefficient;
+        if (laborCost.HasValue)
+            total += laborCost.Value;
 
         return new EstimateResponse
         {
             MaterialsCost = materialsCost,
             WorkCost = workCost,
             UrgencyCoefficient = urgencyCoefficient,
-            DeliveryCost = deliveryCost,
-            DeliveryAvailable = deliveryAvailable,
-            Currency = currency,
+            EstimatedMinutes = estimatedMinutes,
+            LaborCost = laborCost,
+            PlanSource = planSource,
             Total = Math.Round(total, 2),
             Details = new EstimateDetails
             {

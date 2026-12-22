@@ -4,5 +4,5 @@ namespace EstimateCalculator.Api.Services;
 
 public interface IEstimateService
 {
-    EstimateResponse Calculate(EstimateRequest request);
+    Task<EstimateResponse> CalculateAsync(EstimateRequest request);
 }
